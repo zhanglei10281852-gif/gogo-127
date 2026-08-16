@@ -268,6 +268,11 @@ func (s *Service) UploadRecord(in UploadRecordInput) (domain.Patrol, error) {
 	if !ok {
 		return domain.Patrol{}, ErrNotFound
 	}
+	switch p.State {
+	case domain.StateReturned, domain.StateOverdue, domain.StateReported:
+	default:
+		return domain.Patrol{}, ErrNotReportable
+	}
 	if p.HasRecordKey(in.IdempotencyKey) {
 		return p, nil
 	}
